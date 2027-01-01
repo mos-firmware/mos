@@ -20,6 +20,11 @@ tools/emu/run.sh --build-dir 470    # must print "shell ready"
 
 Shell screens: `os/components/shell/preview/harness/build.sh` writes PNG files. Look at them.
 
+## Copy files to the device
+
+With the device on a USB cable, `python tools/device.py --port PORT put <files> <folder>` turns file transfer on,
+copies, and turns it off again (`docs/TRANSFER.md`). Ask before you replace files.
+
 ## Never
 
 - Flash, erase or write to a device unless the person asked for that exact step. Before the first flash, they

@@ -67,6 +67,30 @@ The Transfer screen says so instead of showing a misleading address. Making inbo
 Nothing else changes for option 1: the file manager's HTTP surface stays the same,
 only the transport in front of it does.
 
+## From a script or coding agent
+
+With the device on a USB cable and running mOS, `tools/device.py` switches network transfer on and off and copies
+files. Nobody has to touch the screen. It needs only Python.
+
+```sh
+python tools/device.py --port COM9 status
+python tools/device.py --port COM9 transfer on
+python tools/device.py --port COM9 put app.mospkg /metalio/e-ink/catalog
+python tools/device.py --port COM9 transfer off
+```
+
+- `ls`, `put` and `get` turn transfer on if needed, and off again afterwards. `put` never replaces a file without
+  `--replace`, and reads each file back to check it. There is no delete.
+- The command goes over the cable, the files over Wi-Fi. Both need to be on the same network.
+- mOS does not go into deep sleep while a computer is on the cable. If it was already asleep with a full battery when
+  you plugged it in, wake it once.
+- Only the cable can turn transfer on. The device shows a message when it does.
+- The answer contains the transfer code. Do not post it.
+- USB drive mode cannot be switched this way: it takes the cable away from the console.
+
+The device side is `os/components/shell/shell_cable.c`. One line in, `@mos <number> transfer on|off|status`, gives one
+line out, `@mos <number> ok transfer=on url=... code=... end` or `@mos <number> error <reason> end`.
+
 ## USB disk mode
 
 `services/usbdisk` hands the raw card to the PC as a USB mass-storage device

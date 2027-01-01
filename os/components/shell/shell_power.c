@@ -210,7 +210,7 @@ void mos_shell_power_poll(void) {
         if (!asleep) mos_hal_light_sleep_report();
     }
     if (unsafe_reason() || mos_hal_awake_requested() ||
-        (asleep && (background_work() || mos_hal_external_power()))) {
+        (asleep && (background_work() || mos_hal_external_power() || mos_shell_cable_connected()))) {
         s_idle_since = now;
         radio_pause(false);
         return;

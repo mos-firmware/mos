@@ -276,6 +276,9 @@ void mos_screen_show_off(bool battery_empty);
 void mos_shell_power_input(void);
 void mos_shell_power_poll(void);
 bool mos_shell_powering_off(void);
+/* shell_cable.c: commands over the USB cable. UI task. */
+void mos_shell_cable_poll(void);
+bool mos_shell_cable_connected(void); /* to a computer, not a charger */
 bool mos_side_key(mos_hal_key_id_t key);
 bool mos_volume_touch(const mos_hal_touch_t* ev);
 void mos_shade_sleep_light(bool asleep);

@@ -142,6 +142,8 @@ int host_poweroffs, host_home_calls;
 void mos_hal_keep_awake(bool on) { host_awake_requested = on; }
 bool mos_hal_awake_requested(void) { return host_awake_requested; }
 bool mos_hal_external_power(void) { return host_external_power; }
+bool host_cable;
+bool mos_shell_cable_connected(void) { return host_cable; }
 uint32_t mos_hal_power_key_held_ms(void) { return host_power_held_ms; }
 void mos_hal_poweroff(void) { ++host_poweroffs; }
 /* 0 = refused (the default), else the wake the next light sleep reports. */

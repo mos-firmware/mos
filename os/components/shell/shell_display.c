@@ -546,6 +546,7 @@ static void ui_task(void* arg) {
         bool input = input_poll();
         if (input || (s_touch_queue && uxQueueMessagesWaiting(s_touch_queue) > 0)) mos_shell_power_input();
         mos_shell_power_poll();
+        mos_shell_cable_poll();
         sync_sleep_input();
         /* Feed waiting touches and keys to LVGL now rather than on its next
          * 33 ms indev tick, and render the result in this same round. */

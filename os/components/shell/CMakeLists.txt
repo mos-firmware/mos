@@ -11,6 +11,7 @@ idf_component_register(
         "shell_icons.c"
         "shell_settings.c"
         "shell_transfer.c"
+        "shell_cable.c"
         "shell_wifi.c"
         "shell_bluetooth.c"
         "shell_camera.c"
@@ -35,7 +36,7 @@ idf_component_register(
     # only their public headers are needed for the control-centre types.
     INCLUDE_DIRS "." "../../interfaces" "../../../sdk/include" "../../../services/net/include" "../../../services/cellular/include" "../reader/include" "../web/include"
     REQUIRES lvgl mos_hal services runtime camera fileshare usbdisk reader web web_engine firmware
-    PRIV_REQUIRES esp_timer
+    PRIV_REQUIRES esp_timer esp_hal_usb
 )
 
 # -Wall -Wextra for this component's sources only; LVGL and IDF headers are not

@@ -410,7 +410,7 @@ static int side_selftest(void) {
     return fails;
 }
 
-extern bool host_awake_requested, host_external_power, host_sleep_drawn, host_drained, host_bt_playing;
+extern bool host_cable, host_awake_requested, host_external_power, host_sleep_drawn, host_drained, host_bt_playing;
 extern uint32_t host_power_held_ms;
 extern mos_firmware_status_t host_firmware;
 extern int host_poweroffs, host_home_calls, host_battery_percent, host_battery_mv, host_cutoffs;
@@ -447,6 +447,10 @@ static int power_selftest(void) {
     power_wait(600);
     fails += expect(!mos_shell_powering_off(), "USB power postpones power-off");
     host_external_power = false;
+    host_cable = true; /* full battery: the charger reports nothing */
+    power_wait(600);
+    fails += expect(!mos_shell_powering_off() && !host_wifi_paused, "a computer on the cable keeps the device reachable");
+    host_cable = false;
     power_wait(2);
     fails += expect(!mos_shell_powering_off() && host_wifi_paused, "unplugged: Wi-Fi goes off before the power");
     mos_screen_wake();

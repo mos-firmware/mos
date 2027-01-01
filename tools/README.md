@@ -3,6 +3,7 @@
 | directory | purpose |
 |---|---|
 | `firmware/` | mOS flash/backup/monitor scripts |
+| `device.py` | turn file transfer on and off and copy files, over the USB cable ([guide](../docs/TRANSFER.md)) |
 | `emu/` | esp-emu harness: boot a built `os/` image and capture screenshots |
 | `mospkg/` | app package tool: `new`, `pack`, `inspect`, `install-check`, `icons` |
 | `send-to-mos/` | PC/phone uploader for the Read later inbox |
