@@ -75,7 +75,7 @@ files. Nobody has to touch the screen. It needs only Python.
 ```sh
 python tools/device.py --port COM9 status
 python tools/device.py --port COM9 transfer on
-python tools/device.py --port COM9 put app.mospkg /metalio/e-ink/catalog
+python tools/device.py --port COM9 put app.mospkg metalio/e-ink/catalog
 python tools/device.py --port COM9 transfer off
 ```
 

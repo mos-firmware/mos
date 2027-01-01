@@ -92,6 +92,8 @@ with tempfile.TemporaryDirectory() as tmp:
     assert "code=4821" in run("transfer", "on") and state["on"]
     assert "Old.bin" in run("ls", "/firmwares") and state["on"]  # was on, stays on
     assert run("transfer", "off") == "transfer=off\n" and not state["on"]
+    assert "Old.bin" in run("ls", "firmwares")
+    run("ls", "C:/Git/firmwares", fails="leave out the first /")
     new = tmp / "my book.epub"
     new.write_bytes(os.urandom(300_000))
     run("put", new, "/firmwares")

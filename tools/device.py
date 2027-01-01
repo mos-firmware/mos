@@ -3,13 +3,13 @@
 
     python tools/device.py --port COM9 status
     python tools/device.py --port COM9 transfer on          # or: off
-    python tools/device.py --port COM9 ls /firmwares
-    python tools/device.py --port COM9 put book.epub /books
-    python tools/device.py --port COM9 get /notes/a.txt a.txt
+    python tools/device.py --port COM9 ls firmwares
+    python tools/device.py --port COM9 put book.epub books
+    python tools/device.py --port COM9 get notes/a.txt a.txt
 
 ls, put and get turn transfer on if it is off, and then off again. put never
 replaces a file unless you pass --replace, and reads the file back to check it.
-There is no delete. Set MOS_PORT to leave out --port.
+There is no delete. Folders start at the top of the card. Set MOS_PORT to leave out --port.
 
 The command goes over the cable; the files go over Wi-Fi, so this computer and
 the device must be on the same network. Needs only Python 3.9 or later.
@@ -80,7 +80,8 @@ class WindowsPort:
 
     def read(self):
         buf = self.ct.create_string_buffer(4096)
-        return buf.raw[:self._io(self.k.ReadFile, buf, 4096)]
+        n = self._io(self.k.ReadFile, buf, 4096)
+        return buf.raw[:n]
 
     def write(self, data):
         if self._io(self.k.WriteFile, self.ct.create_string_buffer(data, len(data)), len(data)) != len(data):
@@ -124,6 +125,14 @@ class PosixPort:
 
     def close(self):
         os.close(self.fd)
+
+
+def card_path(text):
+    """A path on the card, with or without the first slash."""
+    if ":" in text or "\\" in text:
+        raise DeviceError(f"{text} is not a path on the card. Git Bash on Windows changes paths that start with /: "
+                          "leave out the first /")
+    return "/" + text.strip("/")
 
 
 def find_answer(text, number):
@@ -234,7 +243,7 @@ def main():
     sub.add_parser("ls", help="list a folder on the card").add_argument("folder", nargs="?", default="/")
     c = sub.add_parser("put", help="copy files to a folder on the card")
     c.add_argument("files", nargs="+", type=Path)
-    c.add_argument("folder", help="such as /firmwares; it must exist")
+    c.add_argument("folder", help="such as firmwares; it must exist")
     c.add_argument("--replace", action="store_true", help="replace files with the same name")
     c = sub.add_parser("get", help="copy one file from the card")
     c.add_argument("path")
@@ -251,6 +260,9 @@ def main():
         return
     if a.do == "put" and (missing := [str(f) for f in a.files if not f.is_file()]):
         raise DeviceError("not a file: " + ", ".join(missing))
+    for name in ("folder", "path"):
+        if hasattr(a, name):
+            setattr(a, name, card_path(getattr(a, name)))
     was_off = d.on()
     try:
         if a.do == "ls":
