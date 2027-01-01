@@ -60,7 +60,8 @@ A plain build has no extra apps. Build them from `mos-apps`, then either:
 ## Other firmware beside mOS
 
 **Settings > Firmwares** installs one reader firmware and one writer firmware next to mOS, from `/firmwares` on
-the SD card. They must be built for mOS, so that they can return to it; ordinary releases are refused.
+the SD card. They must be built for mOS, so that they can return to it; ordinary releases are refused. See
+[Companion firmware](COMPANION-FIRMWARE.md).
 
 ## Going back to stock
 

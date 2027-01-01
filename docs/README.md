@@ -17,7 +17,7 @@
 [Web parser](WEB-PARSER.md) · [Reader highlights](MREADER-HIGHLIGHTS.md) ·
 [Reader word lookup](READER-VOCABULARY.md) · [Emulator](EMULATOR.md)
 
-**Background:** [Wi-Fi, the display and memory](WIFI-DISPLAY-MEMORY.md) · [Flash layouts](FLASH-LAYOUTS.md) ·
+**Background:** [Wi-Fi, the display and memory](WIFI-DISPLAY-MEMORY.md) · [Flash layouts](FLASH-LAYOUTS.md) · [Companion firmware](COMPANION-FIRMWARE.md) ·
 [Unverified bug leads](BUG-LEADS.md)
 
 Many of these pages were written while the feature was being built, so test results in them describe that

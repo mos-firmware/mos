@@ -16,7 +16,7 @@ No new features until these are true.
 
 - [ ] Firmware and app downloads people can install without building them
 - [ ] Updates from the internet, with signed files
-- [ ] Approved reader and writer firmware in this organization, offered under **Settings > Firmwares**
+- [ ] Approved [companion firmware](COMPANION-FIRMWARE.md) offered as a download under **Settings > Firmwares**
 - [ ] Measured and improved battery life
 - [ ] Bluetooth headphones and keyboards confirmed
 
