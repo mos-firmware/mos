@@ -32,6 +32,8 @@ As of 2026-12-26. Once issues are open on GitHub, that list replaces this one.
 
 - Cellular data, calls and messages: code exists but is untested, and is off by default
 - Bluetooth keyboards
+- `tools/firmware/check_host.sh`, an optional test for an older two-slot layout, stops because it expects the
+  calculator package inside this repository. Apps now live in `mos-apps`. The normal build is not affected.
 - Battery life has not been measured
 - Low-power sleep is new and has run on only one device. mOS sleeps after 5 minutes unused, turns Wi-Fi off
   a minute later, then stops the chip (light sleep, `mos_hal_sleep.cpp`) and powers off after 30 minutes asleep
