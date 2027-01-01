@@ -1,0 +1,5 @@
+# Two-slot firmware-host layout (mos-host.csv). Needs a full flash migration.
+# Apply after sdkconfig.defaults and sdkconfig.470 with an isolated SDKCONFIG path.
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions/mos-host.csv"
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+CONFIG_BOOTLOADER_LOG_LEVEL_WARN=y

@@ -1,0 +1,12 @@
+{
+  "id": "hello",
+  "name": "Hello",
+  "nameEn": "Hello",
+  "description": "最小的 Mos 示例应用",
+  "descriptionEn": "Smallest Mos sample app",
+  "version": "0.1.0",
+  "abiVersion": 2,
+  "entry": "hello.elf",
+  "permissions": [],
+  "minFirmware": "0.1.0"
+}

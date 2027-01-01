@@ -1,0 +1,9 @@
+# The shell is the only component that pulls in LVGL. Declaring the dependency
+# here (instead of a project-level CMakeLists edit or the root idf_component.yml)
+# keeps the shell self-contained: the component manager resolves and builds
+# lvgl 9.5.0 -- the same version the vendor tree uses -- into managed_components/.
+# It also means the shell's REQUIRES "lvgl" always matches what is fetched.
+dependencies:
+  idf:
+    version: '>=6.1.0,<6.2.0'
+  lvgl/lvgl: "==9.5.0"

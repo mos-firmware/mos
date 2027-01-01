@@ -1,0 +1,12 @@
+# Managed component manifest for the USB disk component.
+#
+# esp_tinyusb 2.x provides the MSC class and the storage abstraction used here;
+# it is only pulled in for the S31 (the board with the HS UTMI OTG port). The
+# component then only compiles its gadget code when CONFIG_TINYUSB_MSC_ENABLED
+# is set (see os/sdkconfig.defaults).
+dependencies:
+  idf: ">=6.1.0,<6.2.0"
+  espressif/esp_tinyusb:
+    version: "^2.0.0"
+    rules:
+      - if: target in [esp32s31]

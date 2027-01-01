@@ -1,0 +1,12 @@
+{
+  "id": "{{ID}}",
+  "name": "{{NAME}}",
+  "nameEn": "{{NAME}}",
+  "description": "{{DESCRIPTION}}",
+  "descriptionEn": "{{DESCRIPTION}}",
+  "version": "0.1.0",
+  "abiVersion": 2,
+  "entry": "{{ID}}.elf",
+  "permissions": [],
+  "minFirmware": "0.1.0"
+}

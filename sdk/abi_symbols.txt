@@ -1,0 +1,435 @@
+# Mos ABI — what the runtime must export
+#
+# This file is the contract between an app ELF and the firmware runtime.
+# `sdk/build_app.sh` reads it and fails the build when the linked app exports
+# (defines) nothing for the entry point or leaves a symbol unresolved that is
+# not listed below. `sim/` implements the same table on the host.
+#
+# Format: one symbol per line, `#` starts a comment, `[section]` headers are
+# significant. Only the [runtime-exports] section is enforced by build_app.sh;
+# the other sections describe the ABI for the runtime author.
+#
+# ABI version: 2 (2.1 and 2.2 appended fields, plus reading context, typed intents, audio session, local-time snapshot, microphone capture and audio queue appended at end; the notebook-handoff capability/actions/flags are additive with no new struct field)
+#   The struct grew in ABI 2.1/2.2 and for reading context/typed intents but `abi_version` stays 2
+#   on purpose: the table is append-only, so an old host and a new app both keep
+#   working, and an app feature-checks every appended field with
+#   MOS_HAS_FIELD(api, field) before calling it. `struct_size` is the only reliable
+#   guard.
+# P1-08 safe save replacement changes existing `file_rename` behavior for an
+#   existing regular-file destination on FAT/POSIX hosts; no struct field,
+#   capability bit or exported symbol was added. See docs/SAFE-SAVE-REPLACEMENT.md.
+#
+# ABI table:   struct mos_api, passed as argv[0] to the entry point
+#
+# How loading works
+#   1. The runtime maps the ELF's PT_LOAD segments into PSRAM, applies R_RISCV
+#      relocations (RELATIVE, GLOB_DAT, JUMP_SLOT against its export table),
+#      resolves the entry, and calls it with argc = 1, argv[0] = &mos_api.
+#   2. Any symbol the ELF leaves undefined must exist in that export table.
+#   3. Apps are freestanding: no crt, no libc, no static initialisers, no
+#      TLS (the flags in build_app.sh: -nostdlib -nostartfiles -ffreestanding
+#      -fPIC -shared -Os -fvisibility=hidden).
+#   4. Compiled code may still emit libc/libgcc helpers (struct copies become
+#      memcpy, 64-bit division becomes __udivdi3). Those are the only
+#      non-`mos_*` names allowed to stay undefined — the runtime exports the
+#      list below from its own address space.
+
+[abi-metadata]
+# Not symbols; documented here because the runtime author needs the values.
+mos_api.abi_version = 2
+mos_api.appended   = 2.1 + 2.2 + reading context + intents + audio session + local time + microphone capture + audio queue (see field sections below)
+mos_api.struct_size  = computed by the host build of struct mos_api
+mos_api.alignment    = 8 on rv32 (contains uint64_t / int64_t fields)
+mos_api.gating       = MOS_HAS_FIELD(api, field) + MOS_CAP_* + non-NULL check for appended fields
+entry-calling        = mos_app_main(1, char**{plain_cast(struct mos_api*)})
+callback-thread      = UI thread (LVGL), never a HAL/task thread
+widget-handles       = opaque host pointers, valid until destroy or app exit
+exit-code            = 0 success; anything else shown in the shell log
+caps-today           = UI, CANVAS, FONTS, TOUCH, KEYBOARD, STORAGE, SHARED_FS,
+                       NET, TASKS, AUDIO, POWER, NOTIFY, DIALOGS, SECRETS,
+                       READING_CONTEXT, INTENTS, AUDIO_SESSION, LOCAL_TIME,
+                       MICROPHONE, AUDIO_QUEUE, INTENT_NOTE_HANDOFF
+touch-payload        = mos_touch_event_t* (phase + time_ms included in 2.1)
+list-click           = MOS_EVENT_CLICK, data = const int32_t* row index
+
+[app-entry]
+# The linker entry (-e mos_app_main). The runtime looks up the ELF header
+# entry address; exporting the symbol is optional but harmless.
+mos_app_main
+
+[app-optional]
+# Optional lifecycle hooks, resolved if defined (dlsym-style), never required.
+mos_app_pause
+mos_app_resume
+
+[abi-2.1-fields]
+# Appended after http_request; NULL means "not supported by this host".
+# The runtime must provide them (or leave NULL and clear the matching cap) so
+# that MOS_HAS_FIELD checks stay honest: do not leave a stale non-NULL pointer
+# to a stub that silently does nothing.
+display_refresh   hint: MOS_REFRESH_FULL/PARTIAL/FAST/CLEAN after content changes
+dir_create        app-relative path, creates parents, MOS_OK if it exists
+shared_read_at    read-only shared library, offset + length, MOS_CAP_SHARED_FS
+secret_set        NVS-backed app secret, MOS_CAP_SECRETS, never enumerable
+secret_get        returns false when absent or too small for the value
+secret_remove     idempotent
+font_count        number of font families font_load() can resolve by name
+font_name         stable name for index (NULL index = out of range)
+font_available    case-insensitive family check; false for unknown names
+http_request_ex   status code + timeout + streaming chunks, MOS_CAP_NET
+secret-cap        MOS_CAP_SECRETS (bit 13) must be set when secret_* work
+
+[abi-2.2-fields]
+# Appended after http_request_ex; NULL means "not supported by this host".
+# Same honesty rule as 2.1: a host that does not implement a field leaves the
+# pointer NULL rather than pointing at a stub, and apps check the pointer too.
+text_area_ex      multi-line text area; text_area() plus layout flags.
+                  void* text_area_ex(host, parent, rect, text, max_bytes,
+                                     flags, cb, context)
+                  Max bytes is a UTF-8 byte cap (0 = none); over-long text is
+                  truncated at a character boundary on set_text and on edits.
+                  Editing uses get_text/set_text, get_cursor/set_cursor,
+                  insert_text/replace_text with offsets in UTF-8 bytes (an
+                  offset inside a character rounds down to its start).
+                  Events are text_area()'s: CHANGED / SUBMIT / KEY / FOCUS /
+                  BLUR / DELETE. show_keyboard() binds the on-screen keyboard
+                  to the widget.
+                  flags: MOS_TEXT_MULTILINE (1u << 0) fixed height, wrap and
+                         vertical scroll (a real editor, not one line)
+                         MOS_TEXT_WRAP (1u << 1) soft wrap at the widget width;
+                         multiline already wraps, the flag states the intent
+                  With flags 0 the widget is a single-line text_area().
+
+[abi-reading-context-fields]
+# Appended at the END of struct mos_api, after text_area_ex (never inside the
+# audio group or before text_area_ex). NULL means an old host: degrade.
+reading_context_get  current native mReader snapshot (reading context).
+                     mos_result_t (*)(void* host, mos_reading_context_t* out,
+                                      uint32_t out_size)
+                     Requires manifest "user-read" or "user-write" (write
+                     implies read) AND MOS_CAP_READING_CONTEXT (bit 14);
+                     denied otherwise with MOS_ERR_DENIED and
+                     operation=reading_context stage=permission result=denied.
+                     Caller zeroes out, sets out->struct_size = sizeof(out) and
+                     out->version = MOS_READING_CONTEXT_VERSION, passes
+                     out_size = sizeof(out). Short/mismatched buffers return
+                     MOS_ERR_INVALID without writing; version != 1 returns
+                     MOS_ERR_UNSUPPORTED. MOS_OK with
+                     flags & MOS_READING_CTX_ACTIVE clear means explicitly no
+                     book open (all fields zero, no quote). Active snapshots
+                     own bounded UTF-8 arrays (book_id[65], title[129],
+                     author[97], chapter_title[129], quote[257]); truncation
+                     at a UTF-8 boundary sets MOS_READING_CTX_TRUNCATED.
+                     Units: chapter_index 0-based native reading chapter; page
+                     1-based within current chapter; percent_x10 0..1000;
+                     offset 0-based Unicode scalar offset in extracted chapter
+                     text. Unknown values are flagged and -1 while active:
+                     HAS_BOOK_ID, HAS_CHAPTER, HAS_PAGE, HAS_PERCENT,
+                     HAS_QUOTE, HAS_OFFSET. revision advances on every observable
+                     context change; poll (no callbacks). EPUB chapter_index is
+                     NOT yet proven equal to book.json OPF spine itemref index;
+                     no read-along mapping claim. See docs/READING-CONTEXT.md.
+
+[abi-intents-fields]
+# Appended at the END of struct mos_api, after reading_context_get (P1-05).
+# NULL means an old host: degrade. Capability: MOS_CAP_INTENTS = 1ull << 15.
+# Payload/result structs use fixed owned arrays (no caller pointers/callbacks):
+#   mos_intent_t (version 1, struct_size=sizeof), mos_intent_result_t.
+# intent_submit(host, const mos_intent_t* intent, uint32_t intent_size,
+#               uint32_t* request_id_out)
+#   validates + copies owned payload into the single in-flight slot; MOS_OK and
+#   nonzero *request_id_out, MOS_ERR_BUSY (one request in flight),
+#   MOS_ERR_DENIED (source permission scope), MOS_ERR_INVALID/UNSUPPORTED
+#   (header/size/version/action/field/UTF-8/date/public user path/phone/source).
+#   Never silently truncates word/definition/draft strings.
+# intent_status(host, mos_intent_result_t* out, uint32_t out_size)
+#   owned snapshot of current/last request: request_id, action, state
+#   (IDLE/PENDING/DONE), outcome, fixed detail text. Output untouched on error.
+# intent_take(host, uint32_t request_id, mos_intent_t* out, uint32_t out_size)
+#   only the fixed-owner registered handler for a routed request copies the
+#   owned payload while its request_id is active; unrelated/stale callers are
+#   DENIED/INVALID. The receiving app must declare the action in its manifest
+#   "intents" array and match fixed first-party ownership.
+# intent_finish(host, uint32_t request_id, uint32_t outcome)
+#   only that handler completes the matching request with a terminal outcome
+#   (OK/BUSY/DENIED/UNSUPPORTED/UNAVAILABLE/CANCELLED/FAILED). Stale or
+#   mismatched request ids return MOS_ERR_INVALID and do not affect new ones.
+# Routing happens on the shell UI pump AFTER the submit callback returns.
+# Missing app, old app/no handler declaration, unrelated declaration, call
+# overlay/busy, permission denial and failed launch end with a deterministic
+# outcome (UNAVAILABLE/BUSY/DENIED/FAILED/UNSUPPORTED/CANCELLED), show a
+# usable fallback, and never retain orphan pending state.
+# Manifest optional field: "intents":["open-daily-note","open-path","open-book",
+# "attach-voice-note","lookup-word","create-flashcard-draft","open-file","dial",
+# "open-sms-thread","edit-note","edit-daily-note"]; unknown/wrong-type/duplicate
+# declarations reject the manifest. Fixed owners per action; absent declaration
+# for an older app.
+# MOS_CAP_FILE_EXCLUSIVE (bit 21) gates file_open with exactly MOS_FILE_WRITE |
+# MOS_FILE_CREATE | MOS_FILE_EXCLUSIVE (flag bit 5). Fail if destination exists.
+# No new symbol or table field. Older hosts may ignore unknown flags.
+# Notebook handoff (P1-05b, no new API field): capability
+# MOS_CAP_INTENT_NOTE_HANDOFF = 1ull << 20, appended after AUDIO_QUEUE (19).
+# Actions EDIT_NOTE (10, manifest "edit-note", path user/notes/...md) and
+# EDIT_DAILY_NOTE (11, manifest "edit-daily-note", date), fixed owner notes,
+# source and handler both require user-write. Flags CREATE_NEW = 1u << 1
+# (EDIT_NOTE only; the file may be missing and is created only by Notes on
+# save; the host never creates/prefills it) and RETURN_TO_ORIGIN = 1u << 2
+# (EDIT_NOTE/EDIT_DAILY_NOTE only). With RETURN_TO_ORIGIN the request stays
+# pending through the edit session; Notes finishes exactly once (Save/back/
+# successful close = OK, Cancel/close without save = CANCELLED, open/save
+# failure = FAILED). The shell then relaunches the dispatch source_id app, or
+# falls back to Home if it is gone or launch fails; explicit Home/other
+# navigation abandons the return. Old hosts lack the cap and reject the new
+# actions/flags; old Notes does not declare the actions and yields
+# UNAVAILABLE. App-to-app only: native submit rejects the new actions with
+# UNSUPPORTED (flags on old actions are invalid).
+# Native submit seam: os/interfaces/mos_intents.h. Reader return snapshot and
+# shell restore live in shell_reader.c/mos_shell.c (no LVGL pointers survive).
+# No automatic call/SMS/network action: dial/open-sms always target UI
+# confirmation. See docs/INTENTS.md.
+
+[abi-audio-session-fields]
+# Appended at the END of struct mos_api after intent_finish (P1-03a). NULL
+# means an old host: degrade. Capability: MOS_CAP_AUDIO_SESSION = 1ull << 16.
+# Requires manifest "audio" AND MOS_CAP_AUDIO | MOS_CAP_AUDIO_SESSION.
+# Snapshot mos_audio_session_t (version 1) is owned fixed arrays/scalars:
+# role/source (NONE/MUSIC/BOOK/VOICE), observed state
+# (IDLE/PLAYING/PAUSED/STARTING/ERROR), route (MOS_AUDIO_ROUTE_LOCAL/BT),
+# volume 0..100, position_ms/duration_ms, interruptions
+# (MOS_AUDIO_INTERRUPT_CALL/RING/RECORD), next_request/prev_request counters
+# (accepted owned-queue transitions; 0 while no queue is set, P1-03c), flags
+# (USER_PAUSED/MUSIC_REMEMBERED/INTERRUPTED/ENDED),
+# revision monotonic, title[128], path[512], owned error[64].
+# audio_play_session(host, path, title, source, flags)
+#   path uses audio_play rules; title NULL/"" derives basename; flags only
+#   MOS_AUDIO_LOOP; VOICE/WAV returns UNSUPPORTED until P1-04 (MP3 backend
+#   does not claim WAV); replaces active source (Book remembers Music
+#   position; Music start clears remembered Music); BUSY during call/ring/
+#   record. Accepted request is observed STARTING until decoder generation
+#   acknowledgement, then PLAYING/PAUSED or ERROR; validation failures
+#   preserve prior state. Legacy audio_play records source MUSIC with
+#   basename title.
+# audio_session_info(host, mos_audio_session_t* out, uint32_t out_size)
+#   caller sets struct_size=sizeof and version=1; NULL/short/size mismatch ->
+#   MOS_ERR_INVALID, wrong version -> MOS_ERR_UNSUPPORTED; output untouched on
+#   error. OK also when idle (source NONE, state IDLE). ERROR keeps source/
+#   title/path and error[] text useful; STARTING is never reported PLAYING.
+# audio_restore_music(host)
+#   restore remembered Music at saved position, keeping current route/volume;
+#   INVALID when none remembered, BUSY during interruption, IO if file gone.
+# audio_next(host) / audio_prev(host)
+#   explicit owned-queue transitions (P1-03c): with no queue for the active
+#   source (or VOICE, or an old host) MOS_ERR_UNSUPPORTED with no state/counter
+#   mutation; MOS_ERR_BUSY during an interruption; MOS_ERR_INVALID at the first/
+#   last boundary; MOS_OK accepts the adjacent copied entry (observed STARTING
+#   then PLAYING/ERROR) and increments next_request/prev_request. EOF advances
+#   automatically in the service with no app callback or poll; the last-entry
+#   EOF ends as before.
+# See docs/AUDIO-SESSIONS.md and docs/AUDIO-QUEUE.md.
+
+[abi-local-time-fields]
+# Appended at the END of struct mos_api after audio_prev (P1-09). NULL means
+# an old host: degrade. Capability: MOS_CAP_LOCAL_TIME = 1ull << 17.
+# Snapshot mos_local_time_snapshot_t (version 1, exact struct_size/out_size):
+# struct_size, version, valid (1 = local fields usable, 0 = clock unset or
+# out-of-supported-local-range), offset_min (fixed minutes east of UTC,
+# clamped -840..840), utc_epoch (int64 UTC seconds; 0 when unset), local
+# Gregorian year/month/day/hour/minute/second/weekday (weekday 0=Sunday).
+# Range policy: local dates 1970..2099; valid=0 and zero date fields for
+# utc_epoch <= 0 or local date outside range/overflow, never invented today.
+# local_time_snapshot(host, out, out_size)
+#   caller zeroes out, sets struct_size=sizeof(mos_local_time_snapshot_t) and
+#   version=MOS_LOCAL_TIME_SNAPSHOT_VERSION, passes out_size=sizeof(out).
+#   Returns MOS_OK, MOS_ERR_INVALID (NULL/short/size mismatch), MOS_ERR_UNSUPPORTED
+#   (version), MOS_ERR_DENIED (capability absent); output untouched on error.
+#   Query samples UTC and offset once; fixed offset only (no DST/tz database),
+#   no libc process TZ side effects. Native time_epoch() stays UTC-only.
+# See docs/TIME-SNAPSHOT.md.
+
+[abi-microphone-fields]
+# Appended at the END of struct mos_api after local_time_snapshot (P1-04).
+# Feature-check with MOS_HAS_FIELD and non-NULL before use. Capability:
+# MOS_CAP_MICROPHONE = 1ull << 18, advertised only when the manifest grants
+# "microphone" (separate from "audio") AND the audio service is capture-ready.
+# Manifest permission: "microphone". Capture also needs "user-write" and a
+# public "user/..." destination path (the runtime resolves and enforces the
+# user-area rules before the service sees the absolute SD path).
+#
+# Snapshot mos_microphone_info_t (version 1, exact struct_size/out_size):
+#   struct_size/version inputs; owned scalars and fixed arrays (no pointers).
+#   state: IDLE(0), RECORDING(1), PAUSED(2), FINISHED(3), ERROR(4).
+#   flags: MOS_MICROPHONE_FLAG_MUTED (in-call mute active: silence recorded).
+#   elapsed_ms: recorded PCM duration (data bytes / 32); max_ms is always
+#   MOS_MICROPHONE_MAX_MS = 1800000 (30 min); level: peak of the last block
+#   0..32768; path[MOS_MICROPHONE_PATH_MAX+1] final public user path;
+#   error[64] owned text when state ERROR. FINISHED/ERROR survive until the
+#   next start. A capture error can still leave a valid partial WAV at path.
+#
+# audio_mic_start(host, path, flags)
+#   flags must be 0; path must start with "user/" and resolve inside the
+#   public user area; app needs "microphone" + "user-write". Returns MOS_OK;
+#   MOS_ERR_DENIED (permission/cap/user-write); MOS_ERR_INVALID (path/flags);
+#   MOS_ERR_BUSY (capture already active, or CALL/RING owns the mic);
+#   MOS_ERR_IO (no SD, destination/temp exists, storage failure);
+#   MOS_ERR_UNSUPPORTED (service absent). Recording pauses active playback via
+#   the RECORD interruption, is refused while CALL/RING owns the mic, records
+#   silence while the in-call mute is set, caps at 30 minutes and finalizes
+#   transactionally (sibling ".<name>.part" temp -> rename) on stop, app
+#   release, suspend, call/ring beginning or the duration cap.
+# audio_mic_info(host, out, out_size)
+#   caller zeroes out, sets struct_size=sizeof(mos_microphone_info_t) and
+#   version=MOS_MICROPHONE_INFO_VERSION, passes out_size=sizeof(out). Returns
+#   MOS_OK, MOS_ERR_INVALID (NULL/short/size mismatch),
+#   MOS_ERR_UNSUPPORTED (wrong version), MOS_ERR_DENIED (permission/cap);
+#   output untouched on error.
+# audio_mic_pause(host, paused)
+#   pause/resume the active capture without finalizing; MOS_ERR_INVALID when
+#   idle; permission/cap gated.
+# audio_mic_stop(host)
+#   finalize the WAV; idempotent (MOS_OK when nothing is recording); bounded
+#   wait for the writer; MOS_ERR_IO when finalization failed; permission/cap
+#   gated.
+# Voice playback uses the existing audio group (audio_play_session with
+# MOS_AUDIO_SOURCE_VOICE) and the "audio"/session gating, not "microphone".
+# Only canonical 16 kHz mono signed 16-bit PCM WAV (format tag 1) is accepted;
+# malformed/unsupported files are observed ERROR with bounded error[] text;
+# raw headerless PCM is unsupported. The service-owned queue/next-prev contract
+# is the separate P1-03c append below.
+# See docs/MICROPHONE-WAV.md.
+
+[abi-audio-queue-fields]
+# Appended at the END of struct mos_api after audio_mic_stop (P1-03c).
+# Feature-check MOS_HAS_FIELD + non-NULL; capability MOS_CAP_AUDIO_QUEUE =
+# 1ull << 19, advertised with the "audio" permission only on a host whose
+# service provides the owned queue (old/P1-03a hosts do not advertise it).
+# Queue calls require manifest "audio" AND MOS_CAP_AUDIO |
+# MOS_CAP_AUDIO_SESSION | MOS_CAP_AUDIO_QUEUE.
+#
+# mos_audio_queue_t (version 1, exact struct_size/queue_size):
+#   struct_size/version inputs; count 0..MOS_AUDIO_QUEUE_MAX_ENTRIES (16);
+#   start_index 0..count-1 when count > 0; flags must be 0; paths[16][512]
+#   (NUL-terminated, path rules of audio_play: app-relative, "user/..." and
+#   read-only "shared/...", resolved and contained by the runtime at set time);
+#   titles[16][128] (empty derives the path basename). The service copies every
+#   entry; no app pointer/callback/poll survives. Count 0 clears that source's
+#   queue. No partial replacement on validation failure. VOICE is single-source:
+#   its queue is always empty and set/start return UNSUPPORTED.
+#
+# mos_audio_queue_info_t (version 1, exact struct_size/out_size):
+#   struct_size/version inputs; source (active source or NONE), count (active
+#   source's owned queue), index (current entry; 0 when count is 0), flags 0.
+#   Caller zeroes, sets struct_size/version, passes out_size=sizeof(out).
+#   NULL/short/size mismatch -> MOS_ERR_INVALID, wrong version ->
+#   MOS_ERR_UNSUPPORTED, output untouched on error.
+#
+# audio_queue_set(host, queue, queue_size, source, flags)
+#   source MUSIC/BOOK only; replaces/clears the owned per-source queue and sets
+#   the current index to start_index when count > 0. Does NOT start/stop
+#   playback. BUSY during call/ring/record. Direct audio_play_session/audio_play
+#   of a source clears that source's queue; set first then audio_queue_start()
+#   to play queued entries. Returns OK; DENIED (permission/cap/field/table);
+#   INVALID (NULL/size/version/count/index/flags/path/title); UNSUPPORTED
+#   (VOICE or absent queue cap); BUSY; IO/NOMEM (resolved-copy allocation).
+#
+# audio_queue_start(host, source, index)
+#   starts owned entry index (MUSIC/BOOK), sets the current index and replaces
+#   the active source; accepted requests report STARTING then PLAYING/ERROR.
+#   Missing/unopenable entries are accepted and observed ERROR with metadata and
+#   bounded error text, keeping the failed index (never silently skipped).
+#   Returns OK/INVALID (no queue/index out of range)/UNSUPPORTED (VOICE or old
+#   host)/BUSY/IO.
+#
+# audio_next(host) / audio_prev(host)
+#   see the audio-session section above: UNSUPPORTED with no owned queue (or
+#   VOICE), BUSY during interruption, INVALID at the boundary, OK otherwise;
+#   accepted transitions increment next_request/prev_request. EOF auto-advance
+#   and last-entry EOF need no app callback or poll.
+#
+# Policy: a missing/unopenable queue entry never fakes PLAYING and is not
+# skipped; stop/replacement/queue-replacement preserve or clear as documented;
+# stale decoder completions are rejected by generation; remembered Music keeps
+# its owned queue entries/index, title/path and position across Book and
+# audio_restore_music; call/ring/record arbitration, USER_PAUSED and route/
+# volume restore are unchanged. Queue memory is in-memory only, owned by the
+# audio service, and survives app unload.
+# See docs/AUDIO-QUEUE.md.
+
+[abi-web-fetch-fields]
+# Appended at the END of struct mos_api after audio_queue_info (browser app).
+# Feature-check MOS_HAS_FIELD + non-NULL; capability MOS_CAP_WEB_FETCH =
+# 1ull << 22, advertised with the "net" permission. Without "net" every call
+# returns MOS_ERR_DENIED (cancel/clear are no-ops).
+#
+# The built-in browser's fetch path (services/net mos_net_fetch_get): one GET
+# that follows redirects (resolving relative Locations, loop/cap -> IO
+# "too-many-redirects"), keeps one session-only cookie jar, applies the same
+# TLS/CA and plain-HTTP-to-private-hosts policy as http_request_ex, and
+# delivers only a 2xx body with Content-Type html/xhtml/plain, capped at
+# MOS_WEB_FETCH_MAX_BODY (1 MB; longer -> MOS_OK with truncated = 1).
+#
+# mos_web_fetch_result_t (version 1, exact struct_size/out_size):
+#   struct_size, version, status, content (mos_web_content_t), rx_bytes,
+#   elapsed_ms, redirects, truncated, final_url[768], content_type[128],
+#   error[32] (net reason string, "" on success). Caller zeroes, sets
+#   struct_size/version, passes out_size=sizeof(out). The host fills it on
+#   every return except INVALID/UNSUPPORTED/DENIED/BUSY-before-start.
+#
+# web_fetch(host, url, timeout_ms, flags, on_chunk, ctx, out, out_size)
+#   blocking; call from a task_spawn worker. One fetch per host at a time
+#   (concurrent call -> BUSY). flags must be 0: unknown or unimplemented bits
+#   (MOS_WEB_FETCH_ALLOW_CSS today) -> UNSUPPORTED, so apps can probe.
+#   on_chunk runs on the worker; return false to stop (-> BUSY).
+#   Returns OK / IO / TIMEOUT / DENIED / BUSY (cancelled, stopped, or busy) /
+#   INVALID / UNSUPPORTED / NOMEM.
+# web_fetch_cancel(host)   any thread; the running fetch returns BUSY soon.
+# web_resolve_link(host, base_url, link, out, cap)
+#   canonical absolute http(s) URL; DENIED for other schemes/policy-refused
+#   http, INVALID for malformed or > cap.
+# web_clear_session(host)  drops session cookies; ignored while a fetch runs.
+#   Releasing an app that fetched cancels any fetch and clears the jar.
+# The built-in shell Web shares the jar; it is not serialized against an app
+# fetch (only one of them is in the foreground).
+
+[runtime-exports]
+# Symbols an app may leave undefined; the runtime must resolve them.
+# Anything outside this list and `mos_*` fails `sdk/build_app.sh` on purpose:
+# a missing symbol is a crash at launch on the device, not a load error.
+#
+# libc subset emitted by the compiler for ordinary code (struct copies,
+# byte loops). Exporting the firmware's newlib/libgcc symbols satisfies this;
+# do not expect memset et al. to be available on the app side at build time.
+memcpy
+memset
+memmove
+memcmp
+bcmp
+strlen
+strcmp
+strncmp
+strchr
+
+# libgcc helpers for 64-bit arithmetic on rv32.
+__divdi3
+__udivdi3
+__moddi3
+__umoddi3
+__muldi3
+__ashldi3
+__ashrdi3
+__lshrdi3
+__clzdi2
+__ctzdi2
+
+# Stack protector, if the runtime build enables -fstack-protector for apps.
+__stack_chk_fail
+__stack_chk_guard
+
+[not-exported]
+# Deliberately *not* part of the ABI. An app needing these should use the
+# table instead:
+#   printf/snprintf/malloc/free/open/read   -> mos_api file_*/text_* helpers
+#   lv_* (any LVGL symbol)                  -> mos_api widget/canvas calls
+#   math (sinf, cosf, powf ...)             -> app links its own, or waits 2.x
+#   pthread/FreeRTOS tasks                  -> mos_api task_spawn/mutex_*
+# Keeping LVGL and FreeRTOS out of the export table is what lets the shell
+# change without rebuilding apps.

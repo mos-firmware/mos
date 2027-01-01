@@ -1,0 +1,6 @@
+# Keep the harness LF-only: it is meant to run on Linux.
+*.sh   text eol=lf
+*.py   text eol=lf
+*.json text eol=lf
+*.gdb  text eol=lf
+*.md   text eol=lf

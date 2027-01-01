@@ -1,0 +1,7 @@
+# storage_replace: exercise existing-destination replacement from the ABI.
+shot storage_replace-00
+tap 180 1178
+shot storage_replace-01
+tap 500 1178
+shot storage_replace-02
+exit

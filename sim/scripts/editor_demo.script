@@ -1,0 +1,11 @@
+# editor_demo: type, save (toast), save again, then clear.
+shot editor_demo-00
+text "Mos keeps app data in its own folder; the text below was loaded from note.txt."
+key enter
+text "Typed through the ABI text area."
+shot editor_demo-01
+tap 96 1178
+shot editor_demo-02
+tap 96 1178
+tap 260 1178
+shot editor_demo-03

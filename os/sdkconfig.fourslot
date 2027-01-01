@@ -1,0 +1,11 @@
+# Four-slot layout (mos-triple.csv): mOS + reader + writer firmware + recovery.
+# Needs a full flash migration; not for the stock layout. Build with:
+#   idf.py -B build/fourslot -DSDKCONFIG=build/fourslot/sdkconfig \
+#     -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.470;sdkconfig.fourslot" \
+#     -DMOS_FIRMWARE_HOST=ON -DMOS_FONTS_ON_SD=ON build
+# Never `idf.py flash` this layout: mOS belongs in ota_0 at 0x10000, not the
+# factory slot (docs/FLASH-LAYOUTS.md).
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions/mos-triple.csv"
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+# Keeps the QIO loader inside 0x2000..0x7fff.
+CONFIG_BOOTLOADER_LOG_LEVEL_WARN=y

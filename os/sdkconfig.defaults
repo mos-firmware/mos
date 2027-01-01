@@ -1,0 +1,38 @@
+# Mos core defaults (470: ESP32-S31, 16 MB flash, octal PSRAM)
+CONFIG_IDF_TARGET="esp32s31"
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions/mos.csv"
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_200M=y
+CONFIG_LWIP_MAX_SOCKETS=16
+
+# USB disk mode (services/usbdisk): the SD card as a USB mass-storage device.
+# esp_tinyusb's MSC class exposes it; the storage stack mounts the card at the
+# same path the device uses, so disk mode and normal use share one mount point
+# (only one of them owns the card at a time).
+CONFIG_TINYUSB_MSC_ENABLED=y
+CONFIG_TINYUSB_MSC_BUFSIZE=8192
+CONFIG_TINYUSB_MSC_MOUNT_PATH="/sdcard"
+CONFIG_TINYUSB_DESC_MANUFACTURER_STRING="Mos"
+CONFIG_TINYUSB_DESC_PRODUCT_STRING="Mos USB disk"
+CONFIG_TINYUSB_DESC_SERIAL_STRING="123456"
+CONFIG_TINYUSB_DESC_MSC_STRING="Mos MSC"
+
+# Volumes: the boot mount, the MSC mount and the remount after disk mode are
+# sequential, but the HAL's boot mount cannot be freed until the HAL exposes its
+# card (see services/usbdisk/README.md), so leave headroom.
+CONFIG_FATFS_VOLUME_COUNT=4
+
+
+# The installer (zip read + unpack) needs more than the 3.5 KB default when it runs from app_main.
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+
+# LVGL allocates from the ESP heap (PSRAM) instead of its 64 KB built-in pool:
+# the PSRAM pool add fails at boot and any app UI then hits LV_ASSERT_MALLOC.
+# CONFIG_LV_USE_BUILTIN_MALLOC is not set
+CONFIG_LV_USE_CLIB_MALLOC=y
+
+# Full backtraces in panic/watchdog dumps (costs a little size/speed).
+CONFIG_ESP_SYSTEM_USE_FRAME_POINTER=y

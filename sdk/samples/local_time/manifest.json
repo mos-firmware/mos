@@ -1,0 +1,10 @@
+{
+  "id": "local_time",
+  "name": "Local Time API",
+  "nameEn": "Local Time API",
+  "description": "P1-09 local-date/time snapshot consumer",
+  "version": "0.1.0",
+  "abiVersion": 2,
+  "entry": "local_time.elf",
+  "permissions": []
+}

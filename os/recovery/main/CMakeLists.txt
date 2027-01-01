@@ -1,0 +1,23 @@
+idf_component_register(
+    SRCS
+        "recovery_main.c"
+        "../../components/firmware/firmware_core.c"
+    INCLUDE_DIRS
+        "."
+        "../../components/firmware"
+        "../../components/mos_hal/include"
+        "../../../sdk/include"
+    REQUIRES
+        app_update
+        bootloader_support
+        esp_driver_gpio
+        esp_driver_sdmmc
+        esp_hw_support
+        esp_partition
+        esp_system
+        fatfs
+        mbedtls
+        nvs_flash
+        sdmmc
+)
+target_compile_options(${COMPONENT_LIB} PRIVATE -Wall -Wextra)

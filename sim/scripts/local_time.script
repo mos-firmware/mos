@@ -1,0 +1,5 @@
+# Public local-date/time snapshot simulator flow (P1-09).
+# Exercises sdk/samples/local_time against the simulator ABI: fallback checks,
+# validation, offset clamp, valid/invalid clock policy and UTC time_epoch parity.
+shot local-time-pass
+exit

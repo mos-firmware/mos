@@ -1,0 +1,6 @@
+# Notebook handoff simulator flow (P1-05b parity).
+# Exercises sdk/samples/intents_handoff against the simulator ABI: capability,
+# invalid path rejection, valid edit-note CREATE_NEW|RETURN_TO_ORIGIN submit,
+# pending status/request id, source denial and BUSY.
+shot intents-handoff-pass
+exit

@@ -1,0 +1,12 @@
+{
+  "id": "canvas-demo",
+  "name": "Canvas 演示",
+  "nameEn": "Canvas demo",
+  "description": "用 canvas 绘制图形和文字的示例",
+  "descriptionEn": "Draws shapes and text through the ABI canvas",
+  "version": "0.1.0",
+  "abiVersion": 2,
+  "entry": "canvas_demo.elf",
+  "permissions": [],
+  "minFirmware": "0.1.0"
+}

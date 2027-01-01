@@ -1,0 +1,7 @@
+# hello: initial frame, then two taps on "Tap me" (screen coordinates).
+shot hello-00
+tap 340 160
+shot hello-01
+tap 340 160
+tap 340 160
+shot hello-02

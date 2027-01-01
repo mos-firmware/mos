@@ -1,0 +1,4 @@
+[submodule "vendor"]
+	path = vendor
+	url = https://github.com/CloudZao/Metalio-E-INK4-Plus.git
+	shallow = true

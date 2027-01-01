@@ -1,0 +1,6 @@
+# Typed-intent simulator flow (P1-05).
+# Exercises sdk/samples/intents/intents.c against the simulator ABI: validation,
+# owned payload submit, BUSY one-in-flight, status/request-id, source
+# take/finish denial, and shorter-table/missing-cap/NULL-pointer fallbacks.
+shot intents-pass
+exit

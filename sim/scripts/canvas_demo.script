@@ -1,0 +1,6 @@
+# canvas_demo: tap the canvas, the app redraws with a marker and a tap count.
+shot canvas_demo-00
+tap 340 500
+shot canvas_demo-01
+tap 120 900
+shot canvas_demo-02

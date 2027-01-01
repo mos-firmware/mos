@@ -1,0 +1,9 @@
+# Experimental peer-slot profile. Full migration + font relocation required.
+# Name,     Type, SubType, Offset,   Size
+nvs,        data, nvs,     0x9000,   16K
+otadata,    data, ota,     0xd000,   8K
+phy_init,   data, phy,     0xf000,   4K
+ota_0,      app,  ota_0,   0x10000,  0x580000
+ota_1,      app,  ota_1,   0x590000, 0x580000
+font_data,  data, 0x40,    0xb10000, 0x4e0000
+coredump,   data, coredump, 0xff0000, 64K

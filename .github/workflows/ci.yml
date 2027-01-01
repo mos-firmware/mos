@@ -1,0 +1,25 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  host-tests:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: tools/run_host_tests.sh
+  firmware:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    container: espressif/idf:v6.1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Build for the 470
+        shell: bash
+        run: |
+          git config --global --add safe.directory "*"
+          . "$IDF_PATH/export.sh"
+          cd os && idf.py -B build/470 -DIDF_TARGET=esp32s31 build

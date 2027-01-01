@@ -1,0 +1,12 @@
+{
+  "id": "editor-demo",
+  "name": "编辑器演示",
+  "nameEn": "Editor demo",
+  "description": "带光标的文本编辑器和应用私有存储",
+  "descriptionEn": "Text area with caret and app-scoped save",
+  "version": "0.1.0",
+  "abiVersion": 2,
+  "entry": "editor_demo.elf",
+  "permissions": [],
+  "minFirmware": "0.1.0"
+}

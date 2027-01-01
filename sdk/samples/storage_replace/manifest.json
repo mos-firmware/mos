@@ -1,0 +1,10 @@
+{
+  "id": "storage_replace",
+  "name": "Storage Replace",
+  "nameEn": "Storage Replace",
+  "version": "0.1.0",
+  "abiVersion": 2,
+  "entry": "storage_replace.elf",
+  "permissions": ["shared-storage"],
+  "minFirmware": "0.1.0"
+}

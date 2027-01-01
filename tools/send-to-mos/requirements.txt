@@ -1,0 +1,3 @@
+# Optional HTML extractors. send.py works without them (stdlib fallback).
+trafilatura>=1.8
+readability-lxml>=0.8.1

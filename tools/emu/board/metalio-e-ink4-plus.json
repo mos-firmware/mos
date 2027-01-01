@@ -1,0 +1,66 @@
+{
+  "devices": {
+    "ioexp": {
+      "type": "regfile",
+      "i2c": 1,
+      "addr": "0x20",
+      "fill": "0xFF"
+    },
+    "tps": {
+      "type": "regfile",
+      "i2c": 1,
+      "addr": "0x68",
+      "fill": "0xFF"
+    },
+    "touch": {
+      "type": "regfile",
+      "i2c": 1,
+      "addr": "0x38",
+      "fill": "0xFF",
+      "regs": {
+        "0xA3": "0x64",
+        "0xA6": "0x01"
+      }
+    },
+    "rtc": {
+      "type": "regfile",
+      "i2c": 1,
+      "addr": "0x51",
+      "fill": "0x00",
+      "regs": {
+        "0x02": "0x00",
+        "0x03": "0x30",
+        "0x04": "0x12",
+        "0x05": "0x14",
+        "0x06": "0x01",
+        "0x07": "0x12",
+        "0x08": "0x26"
+      }
+    },
+    "gauge": {
+      "type": "regfile",
+      "i2c": 1,
+      "addr": "0x55",
+      "fill": "0x00",
+      "regs": {
+        "0x08": "0x3C",
+        "0x09": "0x0F",
+        "0x0C": "0x00",
+        "0x0D": "0x00"
+      }
+    },
+    "charger": {
+      "type": "regfile",
+      "i2c": 1,
+      "addr": "0x6B",
+      "fill": "0xFF",
+      "regs": {
+        "0x1E": "0x00"
+      }
+    },
+    "sd": {
+      "type": "sdcard",
+      "image": "sd.img"
+    }
+  }
+}

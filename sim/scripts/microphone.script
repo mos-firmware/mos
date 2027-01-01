@@ -1,0 +1,6 @@
+# Microphone capture sample (P1-04).
+# Exercises sdk/samples/microphone against the simulator ABI: microphone
+# permission/cap checks, snapshot validation, start/progress/pause/stop and
+# Voice WAV playback (STARTING/PLAYING, malformed -> ERROR).
+shot microphone-pass
+exit

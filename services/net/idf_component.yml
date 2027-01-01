@@ -1,0 +1,4 @@
+version: "0.1.0"
+description: "Mos network service: Wi-Fi station, HTTPS transport with CA-bundle TLS, Cloudflare Access headers, reachability status"
+dependencies:
+  idf: ">=6.1"

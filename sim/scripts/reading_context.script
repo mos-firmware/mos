@@ -1,0 +1,10 @@
+# Reading-context simulator flow (P1-02).
+#
+# The desktop simulator has no native mReader UI, so host ABI queries report
+# the deterministic closed/no-active reading context: flags=0 (no ACTIVE), all
+# strings empty, numeric fields 0, revision 0. This script is a base input walk
+# for a consumer app built against sdk/include that must degrade gracefully
+# when no context is active. (The device publishes a live context from mReader
+# on successful open/page/chapter/progress changes; text selection is P2-04.)
+shot reading-context-closed
+exit

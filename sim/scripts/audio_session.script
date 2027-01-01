@@ -1,0 +1,10 @@
+# Audio session simulator flow (P1-03a + P1-03c).
+# Exercises sdk/samples/audio_session against the simulator ABI: owned
+# snapshot validation, Music -> Book replacement with remembered Music,
+# seek/volume/route, pause/resume and restore, plus the owned queue:
+# set/clear per source, start, Next/Previous counters, EOF advance and
+# last-entry ENDED (the simulator's seek-to-end convention), remembered Music
+# queue/index across Book, missing-entry ERROR, VOICE single-source and
+# old-table/cap fallbacks.
+shot audio-session-pass
+exit

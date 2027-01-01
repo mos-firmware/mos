@@ -1,0 +1,7 @@
+# Managed component manifest for the dictionary service.
+# zlib is already in the platform (reader uses it); no new vendored copy or
+# network download. Raw DEFLATE entry payloads are inflated with this library.
+dependencies:
+  idf:
+    version: '>=6.1.0,<6.2.0'
+  espressif/zlib: '*'

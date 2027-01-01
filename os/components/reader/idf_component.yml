@@ -1,0 +1,8 @@
+# The stock reader's SD data-layout code uses cJSON. Keep the dependency local
+# to the reader component; the rest of the core does not need it.
+dependencies:
+  idf:
+    version: '>=6.1.0,<6.2.0'
+  espressif/cjson: '^1.7.18'
+  espressif/zlib: '*'
+  espressif/freetype: '2.14.3~1'
