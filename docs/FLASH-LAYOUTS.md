@@ -4,8 +4,15 @@ The flash chip is 16 MB. mOS supports two ways of dividing it.
 
 | layout | file | for |
 |---|---|---|
-| **stock** (default) | the stock firmware's own table | everyone; see [FLASHING.md](FLASHING.md) |
-| **four-slot** | `os/partitions/mos-triple.csv`, `os/sdkconfig.fourslot` | experimental: mOS beside a separate reader and writer firmware |
+| **four-slot** (default) | `os/partitions/mos-triple.csv`, `os/sdkconfig.fourslot` | everyone: mOS with Wi-Fi updates, beside one reader and one writer firmware |
+| **stock** | `os/partitions/mos.csv` | tests only: keeps the stock layout, but has no **Software update** or **Firmwares** |
+
+To build for the stock layout, use a separate build folder:
+
+```sh
+idf.py -B build/stock -DSDKCONFIG=build/stock/sdkconfig -DIDF_TARGET=esp32s31 \
+  "-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.470" -DMOS_FIRMWARE_HOST=OFF -DMOS_FONTS_ON_SD=OFF build
+```
 
 **Never flash a build made for one layout to a device that uses the other.** Changing layout rewrites the whole
 chip and needs a full backup first.
@@ -22,11 +29,11 @@ chip and needs a full backup first.
 | coredump | 0xFF0000 | 64 KB | crash data |
 
 mOS gets the smallest firmware slot because its apps live on the SD card. There is no room for the font pack, so
-the reader loads `/metalio/e-ink/fonts/font.fontpack` from the card. `tools/firmware/trim_fontpack.py` makes a
-pack half the size, which also halves load time.
+the reader loads `/metalio/e-ink/fonts/font.fontpack` from the card. `tools/firmware/make_install.py` prepares it
+at half the original size, which also halves load time.
 
 **Never use `idf.py flash` with this layout.** ESP-IDF would write mOS over the recovery app. Write mOS to
-`0x10000` yourself. `tools/firmware/plan_triple_migration.py` prints the steps for changing layout.
+`0x10000`, as [FLASHING.md](FLASHING.md) does.
 
 ## How mOS updates itself
 

@@ -1,8 +1,9 @@
 # mOS firmware tools
 
-- `flash_mos.ps1` — app-only or full flash helper for the mOS core image
-  (`os/build/<dir>/mos_core.bin`), using esptool on Windows. See
-  `docs/FLASHING.md`.
+- `make_install.py` — collects a build, the recovery app and the reader fonts into
+  one folder to flash. See `docs/FLASHING.md`.
+- `flash_mos.ps1` — updates mOS over USB on Windows, after checking the image and
+  the device's layout.
 - `backup_flash.ps1` — read a full 16 MB flash backup before risky changes.
 - `monitor.ps1` — timestamped serial log capture with filters.
 
@@ -13,7 +14,10 @@ The mOS core itself (`os/`) builds with ESP-IDF directly:
 cd os && idf.py -B build/<name> -DIDF_TARGET=esp32s31 build
 ```
 
-## Experimental standalone firmware host
+## Older two-slot firmware host
+
+The default is now the four-slot layout (`docs/FLASH-LAYOUTS.md`). These notes are
+kept for the two-slot tools and the CrossPoint port.
 
 `flash_host.py <reviewed-artifact-dir> --backup <fresh-16MiB-backup>
 --backup-sha256 <hash> --expected-mac <device-mac> --out <new-log-dir>` validates
@@ -39,8 +43,7 @@ remain disabled for this initial profile. See the component
 
 `plan_host_migration.py os/build/firmware-host [--backup <16MiB file>]` validates
 the built partition table, font capacity, app marker and flash offsets, and emits
-artifact hashes plus the device gates. It does no flashing. The transition
-`flash_mos.ps1` explicitly refuses a `MOSWITCH` image, including with `-Full`.
+artifact hashes plus the device gates. It does no flashing.
 
 A device migration still needs explicit approval, a verified full recovery backup
 and a hardware shared-bootloader test. The measured Plus image is 5,752,048 B,

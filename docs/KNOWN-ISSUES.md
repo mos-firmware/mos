@@ -18,7 +18,7 @@ As of 2026-12-26. Once issues are open on GitHub, that list replaces this one.
    freeze the device.
 4. **No recovery from a crash at start.** If new firmware crashes before the home screen, it keeps
    crashing until you reflash it over USB.
-5. **The stock-layout build needs a first hardware test.** See [FLASHING.md](FLASHING.md).
+5. **Nobody but the maintainer has installed it from stock yet.** See [FLASHING.md](FLASHING.md).
 
 ## Built, but not confirmed on a device
 

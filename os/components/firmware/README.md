@@ -1,12 +1,12 @@
-# Standalone firmware host (experimental)
+# Firmware host
 
 Owner: OS firmware component; consumers: shell Home/Settings, boot readiness,
 standalone reader ports. Outcome: select a compatible SD image, verify and save
 it, install it in the peer slot, and return through the firmware's mOS entry.
 
-This is opt-in (`MOS_FIRMWARE_HOST=ON`) and fails closed on the transition table.
-The normal build keeps the transition layout. The 470 migrated to the host
-layout on 2026-12-16 with explicit approval and verified full readback.
+This is on by default (`MOS_FIRMWARE_HOST`), with the four-slot layout in
+`docs/FLASH-LAYOUTS.md`. On any other table it fails closed. Much of this file
+was written for the older two-slot layout (`mos-host.csv`).
 The current shared profile requires QIO in both mOS and its mOS-IDF bootloader;
 the component rejects a DIO host configuration. `check_host.sh` configures that
 isolated profile and warn-level loader logging to fit the existing 24 KiB budget.

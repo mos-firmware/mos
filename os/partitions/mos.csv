@@ -1,4 +1,4 @@
-# Mos core partition table (16 MB) — transition layout.
+# Stock layout (16 MB). Not the default: no Software update or Firmwares.
 #
 # This mirrors the vendor layout exactly so the new firmware can be flashed as
 # an APP ONLY during the transition: same offsets, same sizes, same data

@@ -1,4 +1,4 @@
-# Experimental four-slot layout: mOS, a reader, a writer and a factory recovery app.
+# Default four-slot layout: mOS, a reader, a writer and a factory recovery app.
 # Reader fonts load from the SD card because there is no font_data partition.
 # mOS only ever runs from ota_0 (stays at 0x10000, so app-only flashing keeps working);
 # the factory app is the only thing that rewrites ota_0 during an mOS update.

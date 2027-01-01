@@ -186,6 +186,24 @@ merge_image() {
     if [ -f "$IMAGE" ] && [ "$IMAGE" -nt "$BUILD/mos_core.bin" ]; then return 0; fi
     find_esptool || die "no esptool found (set ESPTOOL= or IDF_PY= to a Python with esptool)"
     say "merging $BUILD -> $IMAGE"
+    if grep -q '^0xf30000 ' "$BUILD/flash_args"; then
+        # Four-slot layout: ESP-IDF lists mOS at the factory slot. Put it in
+        # ota_0 and select that slot, as the recovery app does on a device.
+        python3 - "$BUILD" "$IMAGE" <<'PY' || die "image assembly failed"
+import binascii, json, struct, sys
+from pathlib import Path
+build, out = Path(sys.argv[1]), Path(sys.argv[2])
+args = json.loads((build / "flasher_args.json").read_text())
+flash = bytearray(b"\xff" * 0x1000000)
+entry = struct.pack("<I20sII", 1, b"\xff" * 20, 0xFFFFFFFF, binascii.crc32(struct.pack("<I", 1), 0xFFFFFFFF))
+for offset, data in ((0x2000, (build / args["bootloader"]["file"]).read_bytes()),
+                     (0x8000, (build / args["partition-table"]["file"]).read_bytes()),
+                     (0xD000, entry), (0x10000, (build / args["app"]["file"]).read_bytes())):
+    flash[offset:offset + len(data)] = data
+out.write_bytes(flash)
+PY
+        return 0
+    fi
     if ! ( cd "$BUILD" && run_esptool --chip esp32s31 merge-bin -o "$IMAGE" @flash_args >/dev/null 2>&1 ); then
         ( cd "$BUILD" && run_esptool --chip esp32s31 merge_bin -o "$IMAGE" @flash_args >/dev/null 2>&1 ) \
             || die "esptool merge failed"

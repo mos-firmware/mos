@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Validate a built reader+writer+mOS profile and print a read-only migration manifest.
 
-Does not flash. The table is os/partitions/mos-triple.csv (a proposal). SD-hosted
-fonts, the factory-slot recovery app and a writer port are prerequisites; see
-docs/FLASH-LAYOUTS.md. The recovery image is the only writer of ota_0
+Does not flash; make_install.py turns the result into flashable files. The table is
+os/partitions/mos-triple.csv; see docs/FLASH-LAYOUTS.md. The recovery image is the only writer of ota_0
 after migration, so it is required and checked like the other artifacts.
 """
 import argparse
@@ -33,7 +32,7 @@ def sha(path):
 
 
 def plan(build, recovery, backup=None):
-    if 'CONFIG_ESPTOOLPY_FLASHMODE_QIO=y' not in (build / 'sdkconfig').read_text():
+    if not json.loads((build / 'config/sdkconfig.json').read_text()).get('ESPTOOLPY_FLASHMODE_QIO'):
         raise ValueError("Migration requires a QIO build and its matching bootloader")
     args = json.loads((build / "flasher_args.json").read_text())
     files = []
@@ -74,7 +73,7 @@ def plan(build, recovery, backup=None):
             raise ValueError("Unexpected encrypted/read-only partition flags")
         entries[label.split(b"\0", 1)[0].decode()] = (typ, sub, offset, size)
     if entries != REQUIRED:
-        raise ValueError("Partition table does not match the proposed reader+writer+mOS layout")
+        raise ValueError("Partition table does not match the four-slot layout")
     app = (build / args["app"]["file"]).read_bytes()
     if app[0x120:0x128] != b"MOSWITCH" or app[0x130:0x134] != b"mos" + bytes(1):
         raise ValueError("Not an mOS host image")

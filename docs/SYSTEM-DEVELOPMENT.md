@@ -39,7 +39,7 @@ cd os && idf.py -B build/470 -DIDF_TARGET=esp32s31 build && cd ..
 tools/emu/run.sh --build-dir 470 --screenshot home.png    # must print "shell ready"
 ```
 
-Then flash only the app (step 3 of [FLASHING.md](FLASHING.md)) and test with the serial log open. Always
+Then flash only mOS ("Updating mOS later" in [FLASHING.md](FLASHING.md)) and test with the serial log open. Always
 boot the emulator before flashing: firmware that crashes at start has to be recovered over USB.
 
 | tool | finds | cannot find |

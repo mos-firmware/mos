@@ -14,3 +14,4 @@ __pycache__/
 # Device data: backups and logs can hold Wi-Fi passwords
 *backup*.bin
 *.log
+/install/

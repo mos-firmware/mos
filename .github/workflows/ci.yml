@@ -22,4 +22,6 @@ jobs:
         run: |
           git config --global --add safe.directory "*"
           . "$IDF_PATH/export.sh"
-          cd os && idf.py -B build/470 -DIDF_TARGET=esp32s31 build
+          (cd os && idf.py -B build/470 -DIDF_TARGET=esp32s31 build)
+          (cd os/recovery && idf.py -B build -DIDF_TARGET=esp32s31 build)
+          python3 tools/firmware/make_install.py os/build/470 --out install

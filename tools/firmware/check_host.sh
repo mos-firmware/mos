@@ -12,7 +12,7 @@ build_host() {
     idf.py -B build/firmware-host -DSDKCONFIG=build/firmware-host/sdkconfig \
         -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.470;sdkconfig.host" \
         -DMOS_WIFI_ONLY=OFF \
-        -DMOS_MINIMAL=ON -DMOS_FIRMWARE_HOST=ON \
+        -DMOS_MINIMAL=ON -DMOS_FIRMWARE_HOST=ON -DMOS_FONTS_ON_SD=OFF \
         -DMOS_READER_AUTOTEST="$1" -DMOS_APP_SWEEP="$1" build
 }
 if [[ "${1:-}" == --regression ]]; then

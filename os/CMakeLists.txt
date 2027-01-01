@@ -7,13 +7,14 @@ set(EXTRA_COMPONENT_DIRS "${CMAKE_CURRENT_LIST_DIR}/../services")
 if(NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/../vendor/main/CMakeLists.txt")
     message(FATAL_ERROR "vendor/ is empty. Run: git submodule update --init")
 endif()
-# A plain `idf.py build` must use the tuned device settings (sdkconfig.470).
+# A plain `idf.py build` must use the tuned device settings (sdkconfig.470) and
+# the four-slot layout, which Software update and Firmwares need.
 if(NOT DEFINED SDKCONFIG_DEFAULTS)
-    set(SDKCONFIG_DEFAULTS "sdkconfig.defaults;sdkconfig.470")
+    set(SDKCONFIG_DEFAULTS "sdkconfig.defaults;sdkconfig.470;sdkconfig.fourslot")
 endif()
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 option(MOS_MINIMAL "Offline Reader, calculator and timer" OFF)
-option(MOS_FIRMWARE_HOST "Experimental peer-slot standalone firmware hosting" OFF)
+option(MOS_FIRMWARE_HOST "Settings > Software update and Firmwares" ON)
 # Cellular is untested, so it is left out unless you turn this off.
 option(MOS_WIFI_ONLY "Wi-Fi without cellular initialization or fallback" ON)
 # Components read these while project() runs, so declare them first.
@@ -58,14 +59,12 @@ if(MOS_EPD_IRQ_CONTAIN)
     message(STATUS "mos: EPD Wi-Fi interrupt containment enabled")
 endif()
 
-# The native reader uses the stock MiSans font pack in the vendor font_data
-# partition. Keep the same partition and flash the pack with full images; an
-# app-only update leaves the already-flashed pack in place.
+# The native reader uses the stock MiSans font pack.
 set(MOS_FONTPACK "${CMAKE_CURRENT_LIST_DIR}/../vendor/main/assets/fonts/font.fontpack")
-# The reader+writer table (partitions/mos-triple.csv) has no font_data partition;
-# fonts live on SD there. SD font loading is not implemented yet, so this is only
-# for layout and size checks, never a flashable build.
-option(MOS_FONTS_ON_SD "No font_data partition; fonts are read from SD" OFF)
+# The four-slot table (partitions/mos-triple.csv) has no font_data partition, so
+# the reader loads the pack from SD; tools/firmware/make_install.py prepares it.
+# Layouts with a font_data partition need this OFF.
+option(MOS_FONTS_ON_SD "No font_data partition; fonts are read from SD" ON)
 if(MOS_FONTS_ON_SD)
     message(STATUS "font_data: none (MOS_FONTS_ON_SD)")
 elseif(EXISTS "${MOS_FONTPACK}")

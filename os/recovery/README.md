@@ -50,8 +50,7 @@ python3 tools/firmware/test_recovery_emu.py --mos-build os/build/<triple build> 
     --recovery os/recovery/build/mos_recovery.bin
 ```
 
-`<triple build>` is an mOS build with `-DMOS_FIRMWARE_HOST=ON -DMOS_FONTS_ON_SD=ON`
-and `partitions/mos-triple.csv`. `tools/emu/mkfat_tree.py` builds the card images.
+`<triple build>` is a normal mOS build, such as `os/build/470`. `tools/emu/mkfat_tree.py` builds the card images.
 
 Shared code: `os/components/firmware/firmware_core.c` (validator and writer) and
 `firmware_layout.h` (slot sizes and the `hostupd` wire format) are compiled in

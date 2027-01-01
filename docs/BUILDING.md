@@ -36,9 +36,18 @@ cd /path/to/mos/os
 idf.py -B build/470 -DIDF_TARGET=esp32s31 build
 ```
 
-The result is `os/build/470/mos_core.bin`. Next: [FLASHING.md](FLASHING.md).
+Then build the small recovery app, which installs mOS updates, and collect everything to flash:
 
-A plain build gives you the right settings: the stock flash layout, Wi-Fi on, cellular off, extra memory
+```sh
+(cd recovery && idf.py -B build -DIDF_TARGET=esp32s31 build)
+cd ..
+python3 tools/firmware/make_install.py os/build/470 --out install
+```
+
+`make_install.py` checks the build and fills the `install` folder. Next: [FLASHING.md](FLASHING.md).
+
+A plain build gives you the right settings: the [four-slot flash layout](FLASH-LAYOUTS.md), which **Software
+update** and **Firmwares** need, Wi-Fi on, cellular off, extra memory
 logging on, and the tuned memory settings in `os/sdkconfig.470`. **Do not drop that file.** Without it,
 Wi-Fi breaks the display.
 

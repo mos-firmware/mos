@@ -10,12 +10,13 @@ No new features until these are true.
 - [ ] A day of normal use without running out of memory
 - [ ] Every app opens, closes and reopens cleanly on the device
 - [ ] Bad firmware can be recovered without a PC
-- [ ] The stock-layout build is confirmed by several people
+- [ ] Installing from stock is confirmed by several people
 
 ## Next
 
 - [ ] Firmware and app downloads people can install without building them
 - [ ] Updates from the internet, with signed files
+- [ ] Approved reader and writer firmware in this organization, offered under **Settings > Firmwares**
 - [ ] Measured and improved battery life
 - [ ] Bluetooth headphones and keyboards confirmed
 
