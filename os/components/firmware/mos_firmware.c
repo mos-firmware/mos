@@ -238,7 +238,7 @@ static bool select_slot(void) {
  * keys were written only by that firmware: no mOS or peer code (CrossPoint,
  * MicroSlate, XType) reads or writes them, and only a vendor rollback recreates
  * them, with defaults. Other keys in the same namespaces (MicroSlate's ble_kb
- * kb_N_* and ui_prefs writeMode) stay. Deleted one key at a time, never by erasing a
+ * kb_N_* and ui_prefs writeMode, its reader id/tag/reinst) stay. Deleted one key at a time, never by erasing a
  * namespace. Runs only after a journal write failed for lack of space. */
 static const struct { const char* ns; const char* key; } VENDOR_DEAD_KEYS[] = {
     {"ui_prefs", "url"}, {"ui_prefs", "token"},
@@ -248,6 +248,22 @@ static const struct { const char* ns; const char* key; } VENDOR_DEAD_KEYS[] = {
     {"wallpaper", "off_overlay"}, {"wallpaper", "stb_overlay"},
     {"pager", "enabled"}, {"pager", "devices"},
     {"xtype", "cell_enabled"}, {"ota", "skip_ver"},
+    /* The stock reader and its screen tuning: about 60 of the 378 entries. */
+    {"reader", "font"}, {"reader", "font_size"}, {"reader", "spacing"}, {"reader", "para_gap"},
+    {"reader", "margin"}, {"reader", "para_px"}, {"reader", "letter_px"}, {"reader", "line_px"},
+    {"reader", "margin_px"}, {"reader", "margin_top"}, {"reader", "margin_bottom"}, {"reader", "margin_left"},
+    {"reader", "margin_right"}, {"reader", "indent_ch"}, {"reader", "aa"}, {"reader", "aa_strength"},
+    {"reader", "underline"}, {"reader", "ul_offset"}, {"reader", "writing_mode"}, {"reader", "text_dir"},
+    {"reader", "text_align"}, {"reader", "orient"}, {"reader", "inline_images"}, {"reader", "background"},
+    {"reader", "foot_msk"}, {"reader", "foot_layout"}, {"reader", "foot_positions"}, {"reader", "hide_prog"},
+    {"reader", "page_turn"}, {"reader", "auto_turn_s"}, {"reader", "shake_turn"}, {"reader", "shake_level5"},
+    {"reader", "tap_zones"}, {"reader", "shelf_view"}, {"reader", "shelf_pct"}, {"reader", "rec0"},
+    {"reader", "rec1"}, {"reader", "rec2"}, {"reader", "rec3"}, {"reader", "hs_sec"}, {"reader", "hs_fin"},
+    {"reader", "hs_ok"}, {"reader", "hs_days"}, {"screen", "full_refresh_n"}, {"screen", "refresh_profile"},
+    {"screen", "page_effect"}, {"screen", "black_depth"}, {"screen", "offset_top"},
+    {"screen", "offset_bottom"}, {"screen", "offset_left"}, {"screen", "offset_right"},
+    {"screen", "off_def_top"}, {"screen", "off_def_bottom"}, {"screen", "off_def_left"},
+    {"screen", "off_def_right"},
 };
 static unsigned reclaim_vendor_nvs(void) {
     unsigned removed = 0;

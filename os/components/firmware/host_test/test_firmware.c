@@ -454,6 +454,17 @@ int main(int argc, char** argv) {
     /* Full NVS that cannot be reclaimed: vendor keys are tried, the install stops before erasing the slot. */
     nvs_full=nvs_full_hard=1;nvs_reclaimed=0;start(MOS_FIRMWARE_INSTALL,"reader.bin");
     assert(nvs_reclaimed>0&&!erase_count&&!s_journal.image.size);nvs_full=nvs_full_hard=0;
+    /* The cleanup list must free enough for a journal and never name a key a companion uses. */
+    const struct { const char* ns; const char* key; } kept[]={{"reader","id"},{"reader","tag"},{"reader","reinst"},
+        {"ui_prefs","writeMode"},{"ble_kb","kb_count"},{"ble_kb","kb_0_map"},{"ble_kb","last_kb"}};
+    unsigned stock_reader=0;
+    for(size_t i=0;i<sizeof(VENDOR_DEAD_KEYS)/sizeof(VENDOR_DEAD_KEYS[0]);++i){
+        assert(strlen(VENDOR_DEAD_KEYS[i].key)<=15);
+        if(!strcmp(VENDOR_DEAD_KEYS[i].ns,"reader"))++stock_reader;
+        for(size_t k=0;k<sizeof(kept)/sizeof(kept[0]);++k)
+            assert(strcmp(VENDOR_DEAD_KEYS[i].ns,kept[k].ns)||strcmp(VENDOR_DEAD_KEYS[i].key,kept[k].key));
+    }
+    assert(stock_reader>=40);
     usb_state=MOS_USBDISK_STATE_IDLE;
     panel_io_fail=true;int before_lock_failure=erase_count;
     start(MOS_FIRMWARE_INSTALL,"reader.bin");
