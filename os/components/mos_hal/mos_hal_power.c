@@ -231,6 +231,11 @@ int mos_power_battery_mv(void) {
     return gauge_read_voltage(&mv) ? mv : 0;
 }
 
+int mos_power_battery_ma(void) {
+    int16_t ma = 0;
+    return gauge_read_current(&ma) ? ma : INT16_MIN;
+}
+
 bool mos_power_charging(void) {
     int16_t ma = 0;
     if (!gauge_read_current(&ma)) {

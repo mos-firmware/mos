@@ -24,12 +24,15 @@ static const char* TAG = "mos.cable";
 
 #define POLL_MS 100u
 #define GONE_MS 1000u
+#define ON_BATTERY_MA (-15) /* an awake device always uses more */
 #define READ_MAX 64u /* one USB packet per look, so a flood cannot hold the UI */
 
 static cable_line_t s_line;
 static uint32_t s_polled;
 static uint32_t s_frame;
 static uint32_t s_frame_moved;
+static uint32_t s_battery_read;
+static bool s_quiet;
 static bool s_connected;
 
 static void answer(unsigned id, const char* error) {
@@ -69,15 +72,23 @@ static void stop(void) {
 }
 
 /* A computer numbers a USB frame every millisecond; a wall charger does not.
- * Unlike the charger chip, this still tells when the battery is full. */
+ * The charger chip cannot tell: it reports nothing once the battery is full.
+ * Windows stops the frames of an idle device, just as unplugging does, but only
+ * unplugging makes the battery drain. So the computer counts as gone when both
+ * happen. The chip stays awake until then, which keeps the reading meaningful. */
 static void watch_computer(uint32_t now) {
     const uint32_t frame = USB_SERIAL_JTAG.fram_num.sof_frame_index;
     if (frame != s_frame) {
         s_frame = frame;
         s_frame_moved = now;
         s_connected = true;
-    } else if (now - s_frame_moved >= GONE_MS) {
-        s_connected = false;
+        s_quiet = false;
+    } else if (s_connected && now - s_frame_moved >= GONE_MS && now - s_battery_read >= GONE_MS) {
+        s_battery_read = now;
+        const int ma = mos_hal_battery_ma();
+        s_connected = ma > ON_BATTERY_MA;
+        if (!s_connected || !s_quiet) ESP_LOGI(TAG, "computer %s, battery %d mA", s_connected ? "idle" : "gone", ma);
+        s_quiet = true;
     }
 }
 

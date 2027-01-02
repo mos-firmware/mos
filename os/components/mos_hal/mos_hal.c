@@ -102,6 +102,10 @@ bool mos_hal_awake_requested(void) {
     return mos_power_awake_requested();
 }
 
+int mos_hal_battery_ma(void) {
+    return mos_power_battery_ma();
+}
+
 bool mos_hal_external_power(void) {
     return mos_power_external();
 }

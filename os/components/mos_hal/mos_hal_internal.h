@@ -101,6 +101,7 @@ bool mos_power_charging(void);
 void mos_power_keep_awake(bool on);
 bool mos_power_awake_requested(void);
 bool mos_power_external(void);
+int mos_power_battery_ma(void);
 void mos_power_off(void);
 int mos_power_battery_mv(void);
 void mos_power_battery_cutoff(void);

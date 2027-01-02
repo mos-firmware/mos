@@ -95,7 +95,7 @@ int mos_fileshare_start(void) {
     s_running = true;
     char url[48];
     mos_fileshare_url(url, sizeof(url));
-    ESP_LOGI(TAG, "network transfer on port %d (code %s%s%s)", MOS_FILESHARE_PORT, s_code,
+    ESP_LOGI(TAG, "network transfer on port %d%s%s", MOS_FILESHARE_PORT,
              url[0] ? ", " : "", url);
     return MOS_FILESHARE_OK;
 }

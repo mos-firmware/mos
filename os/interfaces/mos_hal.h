@@ -88,6 +88,9 @@ bool mos_hal_awake_requested(void); /* the last mos_hal_keep_awake() value */
 /* True while USB power is connected. With a wall charger it can turn false once
  * the battery is full. */
 bool mos_hal_external_power(void);
+/* Battery current: above 0 while charging, below 0 while it powers the device,
+ * INT16_MIN if it cannot be read. */
+int mos_hal_battery_ma(void);
 /* How long the lower side (power) key has been held, 0 when it is up. A key
  * already down at boot does not count until it is released. */
 uint32_t mos_hal_power_key_held_ms(void);
