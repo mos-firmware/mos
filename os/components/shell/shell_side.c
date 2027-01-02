@@ -162,11 +162,51 @@ void mos_screen_wake(void) {
     mos_shade_sleep_light(false);
     mos_ui_refresh_chrome();
     mos_display_request_refresh(MOS_HAL_REFRESH_FULL);
-    ESP_LOGI("mos.side", "screen awake (top AI key)");
+    ESP_LOGI("mos.side", "screen awake");
+}
+
+#define TOP_HOLD_MS 1000u
+#define LIGHT_PRESS_MAX_MS 1000u /* longer: a power-off hold that was let go */
+
+bool mos_side_gesture(const mos_hal_key_t* key, uint32_t now_ms, mos_hal_key_id_t* out) {
+    static bool top_down, light_down;
+    static uint32_t top_since, light_since;
+    if (!key) {
+        if (!top_down || now_ms - top_since < TOP_HOLD_MS) return false;
+        top_down = false; /* the release that follows does nothing */
+        *out = MOS_HAL_KEY_POWER;
+        return true;
+    }
+    *out = key->id;
+    if (key->id == MOS_HAL_KEY_TOP) {
+        const bool pressed = !key->pressed && top_down;
+        top_down = key->pressed;
+        top_since = now_ms;
+        return pressed;
+    }
+    if (key->id == MOS_HAL_KEY_LIGHT) {
+        const bool pressed = !key->pressed && light_down && now_ms - light_since < LIGHT_PRESS_MAX_MS;
+        light_down = key->pressed;
+        light_since = now_ms;
+        return pressed;
+    }
+    return key->pressed;
 }
 
 bool mos_side_key(mos_hal_key_id_t key) {
     if (mos_shell_powering_off()) return true;
+    if (key == MOS_HAL_KEY_LIGHT) {
+        /* In the dark nothing on the screen can be read: one press must do. */
+        const bool was_asleep = sleep_page != NULL;
+        if (was_asleep) mos_screen_wake();
+        mos_shade_light_button(was_asleep);
+        return true;
+    }
+    if (key == MOS_HAL_KEY_TOP) {
+        if (!sleep_page) return false; /* the caller goes Home */
+        mos_screen_wake();
+        return true;
+    }
     if (key == MOS_HAL_KEY_POWER) {
         if (sleep_page) mos_screen_wake();
         else if (!mos_shell_overlay_captures_input()) mos_screen_sleep();

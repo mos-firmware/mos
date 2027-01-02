@@ -402,6 +402,32 @@ static int side_selftest(void) {
                     mos_screen_asleep() && host_volume_level() == 0, "sleep ignores other keys");
     mos_side_key(MOS_HAL_KEY_POWER);
     fails += expect(!mos_screen_asleep() && host_light_matches(60, 30), "top AI key wakes and restores light");
+    fails += expect(!mos_side_key(MOS_HAL_KEY_TOP) && !mos_screen_asleep(), "top button goes Home while awake");
+    mos_side_key(MOS_HAL_KEY_LIGHT);
+    fails += expect(host_light_matches(0, 30) && !mos_shell_shade_visible(), "lower button turns the light off");
+    mos_screen_sleep();
+    fails += expect(mos_side_key(MOS_HAL_KEY_TOP) && !mos_screen_asleep() && host_light_matches(0, 30),
+                    "top button wakes and leaves the light off");
+    mos_screen_sleep();
+    mos_side_key(MOS_HAL_KEY_LIGHT);
+    fails += expect(!mos_screen_asleep() && host_light_matches(60, 30), "lower button wakes with the light on");
+    mos_screen_sleep();
+    mos_side_key(MOS_HAL_KEY_LIGHT);
+    fails += expect(!mos_screen_asleep() && host_light_matches(60, 30), "and keeps a light that was on");
+    mos_hal_key_id_t got = MOS_HAL_KEY_BACK;
+    const mos_hal_key_t top_on = {MOS_HAL_KEY_TOP, true}, top_off = {MOS_HAL_KEY_TOP, false};
+    const mos_hal_key_t low_on = {MOS_HAL_KEY_LIGHT, true}, low_off = {MOS_HAL_KEY_LIGHT, false};
+    fails += expect(!mos_side_gesture(&top_off, 10, &got) && !mos_side_gesture(&low_off, 10, &got),
+                    "a button held since the start does nothing");
+    fails += expect(!mos_side_gesture(&top_on, 100, &got) && !mos_side_gesture(NULL, 900, &got) &&
+                    mos_side_gesture(&top_off, 950, &got) && got == MOS_HAL_KEY_TOP, "top press");
+    fails += expect(!mos_side_gesture(&top_on, 2000, &got) && mos_side_gesture(NULL, 3000, &got) &&
+                    got == MOS_HAL_KEY_POWER && !mos_side_gesture(NULL, 3100, &got) &&
+                    !mos_side_gesture(&top_off, 3200, &got), "top hold sleeps once");
+    fails += expect(!mos_side_gesture(&low_on, 4000, &got) && mos_side_gesture(&low_off, 4200, &got) &&
+                    got == MOS_HAL_KEY_LIGHT, "lower press");
+    fails += expect(!mos_side_gesture(&low_on, 5000, &got) && !mos_side_gesture(&low_off, 7000, &got),
+                    "a power-off hold let go leaves the light");
     mos_shell_shade_show_now(MOS_SHELL_SHADE_CONTROLS);
     fails += expect(click_label(lv_layer_top(), "Sleep") && mos_screen_asleep() &&
                     !mos_shell_shade_visible(), "control centre sleep closes sheet");

@@ -324,9 +324,14 @@ pairing is a separate, unbuilt service (`docs/KNOWN-ISSUES.md`).
 
 ### Side buttons
 
-Press the upper side button or tap Sleep in the control centre to show
+| Button | Press | Hold |
+|---|---|---|
+| Upper | Home; wakes a sleeping screen | 1 second: sleep |
+| Lower (power) | light on or off; wakes a sleeping screen with the light on | 3 seconds: power off |
+
+Hold the upper side button or tap Sleep in the control centre to show
 a static sleep page. The lamp goes dark without changing its saved level.
-The same button wakes the screen and restores the light. An incoming call
+A press of it wakes the screen and restores the light. An incoming call
 also wakes the screen. Apps, audio and radios continue to run during screen
 sleep. Touch and other keys are ignored until wake.
 
@@ -393,7 +398,7 @@ a note arrives while it is open. The ring lives in RAM only (not persisted).
 | Cellular | `mos_cellular_available()`, `mos_cellular_status()`, `mos_cellular_set_enabled()` | "No modem" / disabled |
 | Route | `mos_audio_status()`, `mos_audio_route(LOCAL/BT)` | "Unavailable" |
 | Volume | `mos_audio_status()`, `mos_audio_volume(±10)` | "Unavailable" |
-| Sleep | Same screen sleep as the upper side key | Wake with the upper key |
+| Sleep | Same screen sleep as holding the upper side key | Wake with the upper key |
 | Settings | hides the shade, `mos_shell_show_settings()` | always present |
 
 The Wi-Fi form uses the network service directly. Cellular and audio use

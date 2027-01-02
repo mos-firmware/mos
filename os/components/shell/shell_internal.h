@@ -280,8 +280,12 @@ bool mos_shell_powering_off(void);
 void mos_shell_cable_poll(void);
 bool mos_shell_cable_connected(void); /* to a computer, not a charger */
 bool mos_side_key(mos_hal_key_id_t key);
+/* Input task: turns presses and releases into what the shell acts on. Pass NULL
+ * between events, so a hold is seen while the button is still down. */
+bool mos_side_gesture(const mos_hal_key_t* key, uint32_t now_ms, mos_hal_key_id_t* out);
 bool mos_volume_touch(const mos_hal_touch_t* ev);
 void mos_shade_sleep_light(bool asleep);
+void mos_shade_light_button(bool always_on);
 int mos_volume_step(int delta);
 
 /* ------------------------------------------------------------------- app -- */

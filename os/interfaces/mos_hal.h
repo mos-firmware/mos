@@ -47,6 +47,8 @@ typedef enum {
     MOS_HAL_KEY_POWER,
     MOS_HAL_KEY_VOLUME_UP,
     MOS_HAL_KEY_VOLUME_DOWN,
+    MOS_HAL_KEY_TOP,   /* upper side button */
+    MOS_HAL_KEY_LIGHT, /* lower side (power) button */
 } mos_hal_key_id_t;
 
 typedef struct {

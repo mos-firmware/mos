@@ -212,6 +212,8 @@ void mos_display_request_refresh(mos_hal_refresh_t mode) {
 
 /* ---------------------------------------------------------------- input --- */
 
+static uint32_t now_ms(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
+
 /* A synchronous panel refresh blocks the UI for ~700 ms. Sample on a
  * separate task and preserve press/release pairs across that interval. */
 static void sample_input(void* arg) {
@@ -219,8 +221,13 @@ static void sample_input(void* arg) {
     for (;;) {
         mos_hal_key_t key;
         while (mos_hal_key_poll(&key)) {
-            if (key.pressed) xQueueSend(s_button_queue, &key, portMAX_DELAY);
+            if (mos_side_gesture(&key, now_ms(), &key.id)) {
+                key.pressed = true;
+                xQueueSend(s_button_queue, &key, portMAX_DELAY);
+            }
         }
+        key.pressed = true;
+        if (mos_side_gesture(NULL, now_ms(), &key.id)) xQueueSend(s_button_queue, &key, portMAX_DELAY);
         mos_hal_touch_t ev;
         if (mos_hal_touch_poll(&ev)) {
             if (ev.phase != MOS_HAL_TOUCH_MOVE || uxQueueSpacesAvailable(s_touch_queue) > 2)
@@ -394,6 +401,7 @@ static bool input_poll(void) {
             sync_sleep_input();
             continue;
         }
+        if (key.id == MOS_HAL_KEY_TOP) key.id = MOS_HAL_KEY_HOME;
         /* A system overlay sees input first. While a call is up it takes every
          * key (HOME cannot dismiss a call, BACK declines a ringing one); the
          * missed-call notice takes only BACK, so the app stays usable. */

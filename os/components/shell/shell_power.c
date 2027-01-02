@@ -4,7 +4,7 @@
  * empties the battery in days, so an unused device must end up powered off:
  *   awake, unused for AUTO_SLEEP_MS          -> screen sleep
  *   asleep on battery for AUTO_OFF_*_MS      -> close the app, power off
- *   lower side key held for HOLD_OFF_MS      -> the same, at once
+ *   lower side key held for HOLD_OFF_MS      -> the same, at once (a press: the light)
  * Calls, installs, updates, disk mode and an app's keep_awake() (a running
  * timer) postpone both automatic steps. Playback, recording, network transfers
  * and USB power postpone only the power-off. Without such work Wi-Fi goes off

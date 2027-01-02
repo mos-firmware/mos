@@ -4,10 +4,9 @@
  * one expander input read (clears its interrupt latch) plus one GPIO read.
  * A 30 ms debounce matches the vendor input path.
  *
- * Mapping chosen for the Mos shell (2026-12-14: the top button is the
- * sleep button, the lower one navigates):
- *   top AI key (GPIO61) -> MOS_HAL_KEY_POWER  (screen sleep/wake)
- *   expander P17 power  -> MOS_HAL_KEY_HOME
+ * The shell decides what a press or a hold does (mos_side_gesture()):
+ *   top AI key (GPIO61) -> MOS_HAL_KEY_TOP
+ *   expander P17 power  -> MOS_HAL_KEY_LIGHT
  *   expander P10 vol+   -> MOS_HAL_KEY_VOLUME_UP
  *   expander P11 vol-   -> MOS_HAL_KEY_VOLUME_DOWN
  * Cover-glass virtual keys (touch) push events through the same queue.
@@ -39,8 +38,8 @@ typedef struct {
 } key_slot_t;
 
 static key_slot_t s_keys[] = {
-    {.id = MOS_HAL_KEY_POWER, .io = -1, .gpio = MOS_AI_KEY_GPIO},
-    {.id = MOS_HAL_KEY_HOME, .io = MOS_IO_POWER, .gpio = -1},
+    {.id = MOS_HAL_KEY_TOP, .io = -1, .gpio = MOS_AI_KEY_GPIO},
+    {.id = MOS_HAL_KEY_LIGHT, .io = MOS_IO_POWER, .gpio = -1},
     {.id = MOS_HAL_KEY_VOLUME_UP, .io = MOS_IO_VOL_UP, .gpio = -1},
     {.id = MOS_HAL_KEY_VOLUME_DOWN, .io = MOS_IO_VOL_DOWN, .gpio = -1},
 };
@@ -128,7 +127,7 @@ int mos_keys_init(void) {
     }
 
     s_ready = true;
-    ESP_LOGI(TAG, "ready ai_key=GPIO%d (sleep) expander=%s P1=0x%02X",
+    ESP_LOGI(TAG, "ready ai_key=GPIO%d (top) expander=%s P1=0x%02X",
              (int)MOS_AI_KEY_GPIO, exp_ok ? "ok" : "FAIL", ports[1]);
     return 0;
 }

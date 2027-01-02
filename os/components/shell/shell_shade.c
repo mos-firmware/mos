@@ -498,7 +498,7 @@ void mos_shade_sleep_light(bool asleep) {
     }
 }
 
-static void light_stepped(int pct, int warmth) {
+static void light_set(int pct, int warmth) {
     if (pct < 0) pct = 0;
     if (pct > 100) pct = 100;
     if (warmth < 0) warmth = 0;
@@ -514,8 +514,20 @@ static void light_stepped(int pct, int warmth) {
     } else {
         mos_ui_toast("Could not change frontlight");
     }
-    mos_shell_shade_show_now(MOS_SHELL_SHADE_CONTROLS);
     ESP_LOGI(TAG, "frontlight brightness=%d warmth=%d applied=%d", s_light_pct, s_warm_pct, s_light_ok);
+}
+
+static void light_stepped(int pct, int warmth) {
+    light_set(pct, warmth);
+    mos_shell_shade_show_now(MOS_SHELL_SHADE_CONTROLS);
+}
+
+/* The lower side button. Changes nothing on the screen unless the sheet with the
+ * light controls is open. */
+void mos_shade_light_button(bool always_on) {
+    const bool lit = s_light_ok && s_light_pct > 0;
+    if (!(lit && always_on)) light_set(lit ? 0 : s_last_light, s_warm_pct);
+    if (mos_shell_shade_kind() == MOS_SHELL_SHADE_CONTROLS) mos_shell_shade_show_now(MOS_SHELL_SHADE_CONTROLS);
 }
 
 static void light_toggle_cb(lv_event_t* e) {
